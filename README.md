@@ -46,7 +46,7 @@ python3 scripts/scan_modbus.py   # verifikasi sensor 0x50/0x51/0x52
 | Interlock/dead-time/watchdog relay | `src/modules/actuator/actuator.service.ts` |
 | Tombol/LED/E-Stop (HMI) | `src/modules/hmi/hmi.service.ts` |
 | Topik & payload MQTT | `src/modules/mqtt/mqtt.service.ts` + `telemetry.service.ts` |
-| Endpoint REST/dashboard | `src/modules/telemetry/telemetry.controller.ts` |
+| Endpoint REST/dashboard | `src/modules/telemetry/telemetry.controller.ts` + `dashboard.controller.ts` + `public/dashboard.html` |
 | Env/konfigurasi | `.env` (lihat `.env.example`) + `src/shared/configuration/configuration.ts` |
 | Infra (PM2, provisioning) | `ecosystem.config.yml`, `provision.sh` |
 | Alat bantu (scan sensor) | `scripts/scan_modbus.py` |
@@ -72,7 +72,7 @@ VAT-BoomSprayer-Leveling/
 │   │   ├── actuator/       # relay GPIO: interlock, dead-time, watchdog100 ms
 │   │   ├── hmi/            # tombol AUTO/MANUAL, LED, pantau E-Stop (debounce20 ms)
 │   │   ├── mqtt/           # publish boom/telemetry · LWT · subscribe boom/cmd
-│   │   └── telemetry/      # REST /api/* + ring buffer telemetri & alarm
+│   │   └── telemetry/      # REST /api/* + ring buffer telemetri & alarm + halaman /dashboard
 │   ├── shared/
 │   │   ├── configuration/configuration.ts   # env → AppConfig
 │   │   └── constants/  boom · sensor · pin
@@ -88,6 +88,8 @@ VAT-BoomSprayer-Leveling/
 |---|---|---|
 | GET | `/` · `/health` | sapaan & liveness |
 | GET | `/api/state` | state machine, profil, HMI, MQTT, frame terakhir, **statistik jitter tick** |
+| GET | `/api/sensors` | **snapshot sensor terbaru** (3 sudut + umur data `ageMs` + `stale`), state, relay — dipoll halaman `/dashboard` |
+| GET | `/dashboard` | **tampilan realtime** (HTML, refresh tiap 1 dtk, tanpa dependensi) |
 | GET | `/api/telemetry?limit=` | riwayat ring (500 frame) |
 | GET | `/api/alarms?limit=` | riwayat alarm |
 | POST | `/api/mode` | `{"mode":"AUTO"\|"MANUAL"}` |

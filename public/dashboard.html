@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta http-equiv="Cache-Control" content="no-store" />
+<title>Boom Leveling — Sensor Realtime</title>
+<style>
+  :root {
+    --bg: #0b0f14;
+    --panel: #121820;
+    --panel-2: #0e141b;
+    --line: #1f2a36;
+    --text: #e5edf5;
+    --muted: #7d8b9a;
+    --accent: #38bdf8;
+    --ok: #22c55e;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+  header {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 14px 20px; border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, #101720, #0b0f14);
+    position: sticky; top: 0; z-index: 5;
+  }
+  header h1 { font-size: 15px; letter-spacing: .14em; margin: 0; font-weight: 600; text-transform: uppercase; }
+  header h1 span { color: var(--accent); }
+  .spacer { flex: 1 1 auto; }
+  .badge {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .08em;
+    padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--panel-2); color: var(--muted); white-space: nowrap;
+  }
+  .badge b { color: var(--text); font-weight: 600; }
+
+  .lamp { display: inline-flex; align-items: center; gap: 7px; font-family: var(--mono);
+    font-size: 11px; letter-spacing: .08em; color: var(--muted); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ok);
+    box-shadow: 0 0 8px var(--ok); transition: background .2s, box-shadow .2s; }
+  body.offline .dot { background: var(--danger); box-shadow: 0 0 8px var(--danger); animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+
+  main { padding: 18px 20px 40px; max-width: 1200px; margin: 0 auto; }
+
+  /* --- 3 kartu sudut --- */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 860px) { .cards { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px 18px 14px; position: relative; overflow: hidden;
+  }
+  .card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--accent); }
+  .card.stale::before { background: var(--warn); }
+  .card .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .card .name { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .card .addr { font-family: var(--mono); font-size: 11px; color: var(--accent); }
+  .value { font-family: var(--mono); font-size: clamp(40px, 6vw, 62px); font-weight: 600;
+    line-height: 1.1; margin: 10px 0 2px; font-variant-numeric: tabular-nums; }
+  .value .unit { font-size: .38em; color: var(--muted); margin-left: 6px; font-weight: 400; }
+  .card .foot { display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .tag { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; padding: 2px 7px;
+    border-radius: 4px; background: #10331f; color: var(--ok); visibility: hidden; }
+  .card.stale .tag { visibility: visible; background: #3a2a0b; color: var(--warn); }
+  body.offline .value { color: var(--muted); }
+
+  /* --- panel status --- */
+  .grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; margin-top: 14px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px 16px; }
+  .panel h2 { font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+  .rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+    border-bottom: 1px dashed #1a232e; padding-bottom: 6px; font-size: 13px; }
+  .row .k { color: var(--muted); }
+  .row .v { font-family: var(--mono); font-weight: 600; text-align: right; }
+  .v.ok { color: var(--ok); } .v.warn { color: var(--warn); } .v.bad { color: var(--danger); }
+  .v.accent { color: var(--accent); }
+
+  .relays { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .relay { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px; text-align: center; }
+  .relay .side { font-size: 11px; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; }
+  .relay .arrow { font-size: 30px; line-height: 1.2; font-family: var(--mono); color: var(--muted); }
+  .relay.on-up .arrow { color: var(--ok); }
+  .relay.on-down .arrow { color: var(--accent); }
+  .relay .state { font-family: var(--mono); font-size: 12px; color: var(--text); }
+
+  .banner { display: none; margin-top: 14px; padding: 10px 14px; border-radius: 10px;
+    background: #3a1414; border: 1px solid #7f1d1d; color: #fecaca;
+    font-family: var(--mono); font-size: 12px; }
+  body.offline .banner { display: block; }
+
+  footer { margin-top: 18px; font-family: var(--mono); font-size: 11px; color: #4d5a68;
+    display: flex; gap: 16px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Boom Leveling · <span>Sensor Realtime</span></h1>
+  <span class="badge">MODE <b id="serial-mode">—</b></span>
+  <span class="badge">SKENARIO <b id="scenario">—</b></span>
+  <span class="badge">POLL <b id="poll-ms">—</b></span>
+  <span class="spacer"></span>
+  <span class="lamp"><i class="dot"></i><span id="conn-text">MENGHUBUNGI…</span></span>
+  <span class="badge"><b id="clock">--:--:--</b></span>
+</header>
+
+<main>
+  <section class="cards">
+    <article class="card" id="card-c">
+      <div class="head"><span class="name">Sasis</span><span class="addr">0x50</span></div>
+      <div class="value"><span id="val-c">--</span><span class="unit">°</span></div>
+      <div class="foot"><span id="age-c">—</span><span class="tag">STALE</span></div>
+    </article>
+    <article class="card" id="card-l">
+      <div class="head"><span class="name">Sayap Kiri</span><span class="addr">0x51</span></div>
+      <div class="value"><span id="val-l">--</span><span class="unit">°</span></div>
+      <div class="foot"><span id="age-l">—</span><span class="tag">STALE</span></div>
+    </article>
+    <article class="card" id="card-r">
+      <div class="head"><span class="name">Sayap Kanan</span><span class="addr">0x52</span></div>
+      <div class="value"><span id="val-r">--</span><span class="unit">°</span></div>
+      <div class="foot"><span id="age-r">—</span><span class="tag">STALE</span></div>
+    </article>
+  </section>
+
+  <div class="banner">KONEKSI TERPUTUS — mencoba lagi tiap 1 detik…</div>
+
+  <section class="grid">
+    <div class="panel">
+      <h2>Status Kontrol</h2>
+      <div class="rows">
+        <div class="row"><span class="k">State machine</span><span class="v accent" id="st-state">—</span></div>
+        <div class="row"><span class="k">Mode kerja</span><span class="v" id="st-mode">—</span></div>
+        <div class="row"><span class="k">E-Stop</span><span class="v" id="st-estop">—</span></div>
+        <div class="row"><span class="k">Profil</span><span class="v" id="st-profile">—</span></div>
+        <div class="row"><span class="k">Sub L / R</span><span class="v" id="st-subs">—</span></div>
+        <div class="row"><span class="k">Alarm</span><span class="v" id="st-alarms">0</span></div>
+        <div class="row"><span class="k">CRC error</span><span class="v" id="st-crc">0</span></div>
+        <div class="row"><span class="k">Koneksi sensor</span><span class="v" id="st-conn">—</span></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Relay Katup</h2>
+      <div class="relays">
+        <div class="relay" id="relay-L">
+          <div class="side">Sayap Kiri</div>
+          <div class="arrow">•</div>
+          <div class="state">NETRAL</div>
+        </div>
+        <div class="relay" id="relay-R">
+          <div class="side">Sayap Kanan</div>
+          <div class="arrow">•</div>
+          <div class="state">NETRAL</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>poll: <span id="poll-info">1000 ms</span></span>
+    <span>update terakhir: <span id="last-update">—</span></span>
+    <span>data t: <span id="data-t">—</span></span>
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var POLL_MS = 1000;
+  var $ = function (id) { return document.getElementById(id); };
+
+  var STATE_CLASS = {
+    BOOT: "warn", IDLE: "", MANUAL: "accent",
+    AUTO_MONITORING: "ok", SAFE_HOLD: "bad"
+  };
+  var DIR_TEXT = { "-1": "TURUN", "0": "NETRAL", "1": "NAIK" };
+  var DIR_ARROW = { "-1": "▼", "0": "•", "1": "▲" };
+
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+
+  function setVal(el, v) { el.textContent = v; }
+
+  function render(d) {
+    // kartu sensor
+    ["c", "l", "r"].forEach(function (k) {
+      var s = null;
+      for (var i = 0; i < d.sensors.length; i++) {
+        if (d.sensors[i].key === k) { s = d.sensors[i]; break; }
+      }
+      if (!s) return;
+      var card = $("card-" + k);
+      setVal($("val-" + k), s.deg === null || s.deg === undefined ? "--" : s.deg.toFixed(2));
+      $("age-" + k).textContent = s.ageMs === null ? "belum ada frame"
+        : "umur " + s.ageMs + " ms";
+      card.classList.toggle("stale", !!s.stale);
+    });
+
+    // header
+    $("serial-mode").textContent = (d.serialMode || "?").toUpperCase();
+    $("scenario").textContent = d.scenario || "—";
+    $("poll-ms").textContent = (d.pollMs || "?") + " ms";
+    $("conn-text").textContent = d.connected ? "TERHUBUNG" : "TERPUTUS";
+
+    // status kontrol
+    var c = d.control || {};
+    var stEl = $("st-state");
+    stEl.textContent = c.state || "—";
+    stEl.className = "v " + (STATE_CLASS[c.state] || "");
+    $("st-mode").textContent = c.mode || "—";
+    var est = $("st-estop");
+    est.textContent = c.estop ? "AKTIF" : "normal";
+    est.className = "v " + (c.estop ? "bad" : "ok");
+    $("st-profile").textContent = c.profile || "—";
+    $("st-subs").textContent = (c.subs && c.subs.L ? c.subs.L : "-") +
+      " / " + (c.subs && c.subs.R ? c.subs.R : "-");
+    var al = $("st-alarms");
+    al.textContent = c.alarms || 0;
+    al.className = "v " + ((c.alarms || 0) > 0 ? "bad" : "ok");
+    $("st-crc").textContent = c.crcErrors || 0;
+    var cn = $("st-conn");
+    cn.textContent = d.connected ? (d.stale ? "STALE" : "SEHAT") : "TERPUTUS";
+    cn.className = "v " + (d.connected ? (d.stale ? "warn" : "ok") : "bad");
+
+    // relay
+    ["L", "R"].forEach(function (side) {
+      var r = (d.relay && d.relay[side]) || { on: false, dir: 0 };
+      var el = $("relay-" + side);
+      el.className = "relay" + (r.on ? (r.dir >= 0 ? " on-up" : " on-down") : "");
+      el.querySelector(".arrow").textContent = r.on ? DIR_ARROW[String(r.dir)] : "•";
+      el.querySelector(".state").textContent =
+        r.on ? (DIR_TEXT[String(r.dir)] || "?") : "OFF";
+    });
+
+    // footer
+    var now = new Date();
+    $("last-update").textContent =
+      pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+    if (d.t) {
+      var dt = new Date(d.t);
+      $("data-t").textContent =
+        pad(dt.getHours()) + ":" + pad(dt.getMinutes()) + ":" + pad(dt.getSeconds());
+    }
+  }
+
+  function renderOffline() {
+    document.body.classList.add("offline");
+    $("conn-text").textContent = "OFFLINE";
+    $("st-conn").textContent = "OFFLINE";
+    $("st-conn").className = "v bad";
+  }
+
+  function renderOnline() { document.body.classList.remove("offline"); }
+
+  var inFlight = false;
+  function tick() {
+    if (inFlight) return;
+    inFlight = true;
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 3000) : null;
+    fetch("/api/sensors", { cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      })
+      .then(function (d) { renderOnline(); render(d); })
+      .catch(function () { renderOffline(); })
+      .then(function () {
+        if (timer) clearTimeout(timer);
+        inFlight = false;
+      });
+  }
+
+  setInterval(function () {
+    var n = new Date();
+    $("clock").textContent = pad(n.getHours()) + ":" + pad(n.getMinutes()) + ":" + pad(n.getSeconds());
+  }, 1000);
+
+  tick();                       // langsung sekali
+  setInterval(tick, POLL_MS);   // lalu tiap 1 detik — tanpa reload halaman
+})();
+</script>
+</body>
+</html>

@@ -36,6 +36,9 @@ lerna-debug.log*
 # Environment
 .env
 
+# Agent / tooling state
+/.pi/
+
 # Python
 __pycache__/
 *.pyc
