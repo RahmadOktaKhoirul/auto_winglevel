@@ -130,6 +130,22 @@ def fmt_angles(t) -> str:
 # ---------------------------------------------------------------------------
 def cmd_scan(args):
     print(f"Memindai alamat Modbus di {args.port} @ {args.baud} …")
+    # Cek port dulu: error "dipakai aplikasi lain / port hilang" jangan
+    # dikira "tidak ada perangkat" (menyesatkan waktu debugging wiring).
+    try:
+        probe = make_instrument(args.port, args.baud, 0x01, 0.05)
+        probe.serial.close()
+    except Exception as e:
+        msg = str(e)
+        if "Permission" in msg or "Access is denied" in msg:
+            print(f"  ✘ Port {args.port} tidak bisa dibuka — kemungkinan masih "
+                  "dipakai aplikasi lain (WitMotion?). Tutup aplikasi itu lalu ulangi.")
+        elif "FileNotFound" in msg or "cannot find the file" in msg:
+            print(f"  ✘ Port {args.port} tidak ada — converter lepas? "
+                  "Cek Device Manager (nomor COM bisa berubah).")
+        else:
+            print(f"  ✘ Port {args.port} gagal dibuka: {e}")
+        return 1
     found = []
     for addr in range(0x01, 0x80):
         try:
