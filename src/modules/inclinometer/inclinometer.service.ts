@@ -37,6 +37,7 @@ export class InclinometerService implements OnModuleInit, OnModuleDestroy {
   private client: ModbusRTU | null = null;
   private pollTimer: NodeJS.Timeout | null = null;
   private reconnectTimer: NodeJS.Timeout | null = null;
+  private opening = false; // cegah openSerial dipanggil bersamaan
   private polling = false;
   private axisIndex = 0; // 0=X, 1=Y, 2=Z (roll sumbu sesuai pemasangan)
 
@@ -104,7 +105,9 @@ export class InclinometerService implements OnModuleInit, OnModuleDestroy {
   //  RS485
   // ------------------------------------------------------------------
   private async openSerial(): Promise<void> {
+    if (this.client || this.opening) return; // sudah terbuka / sedang dibuka
     if (this.reconnectTimer) return; // sedang mencoba
+    this.opening = true;
     try {
       const client = new ModbusRTU();
       await new Promise<void>((resolve, reject) => {
@@ -140,6 +143,8 @@ export class InclinometerService implements OnModuleInit, OnModuleDestroy {
         void this.openSerial();
       }, 5000);
       this.reconnectTimer.unref?.();
+    } finally {
+      this.opening = false;
     }
   }
 
