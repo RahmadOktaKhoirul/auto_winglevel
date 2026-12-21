@@ -40,6 +40,35 @@ groups                    # HARUS memuat: dialout gpio
 
 **Tanda lulus:** `/dev/serial0` ada · user termasuk `dialout` & `gpio`.
 
+### Opsi koneksi sensor: HAT RS485 **atau** converter USB-RS485
+
+Proyek mendukung keduanya — cukup ubah `SERIAL_PORT` di `.env`:
+
+| Koneksi | `SERIAL_PORT` di `.env` | Buktikan dengan |
+|---|---|---|
+| HAT RS485 (GPIO UART) | `/dev/serial0` | `ls -l /dev/serial0` |
+| **Converter USB-RS485/422** | `/dev/rs485` (udev, lihat bawah) atau `/dev/ttyUSB0` | `ls -l /dev/ttyUSB*` |
+
+> **1 converter cukup** untuk 3 sensor — RS485 multi-drop: A+/B− paralel ke
+> 0x50/0x51/0x52. Tidak perlu 1 USB per sensor.
+
+**Buat nama device stabil (udev rule)** — `ttyUSB0` bisa berpindah ke `ttyUSB1`
+setelah reboot/replug, bisa-bisa aplikasi salah port:
+
+```bash
+lsusb                                       # catat idVendor & idProduct converter
+# contoh CH340: 1a86:7523 · CP210x: 10c4:ea60 · FTDI: 0403:6001
+sudo tee /etc/udev/rules.d/99-rs485.rules <<'EOF'
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", SYMLINK+="rs485"
+EOF
+sudo udevadm control --reload-rules && sudo udevadm trigger
+ls -l /dev/rs485                            # HARUS ada → pakai ini di .env
+```
+
+> Catatan: user sudah masuk group `dialout` (provision.sh) → akses `/dev/ttyUSB*` aman.
+> Converter USB tanpa isolasi galvanik berisiko kena spike dari solenoid —
+> untuk mesin, pilih converter ber-isolasi (optocoupler/DC-DC) bila memungkinkan.
+
 ### Cara memindahkan kode ke Pi
 
 **Opsi1 — Git (disarankan):**
@@ -78,18 +107,22 @@ npm run test:e2e            # HARUS:1 suite,4/4 lulus
 ## Tahap D — Uji sensor dulu (belum nyala aktuator)
 
 ```bash
-python3 scripts/scan_modbus.py --once
+cd /opt/vat-boom-leveling
+python3 scripts/scan_modbus.py scan --port /dev/rs485   # atau /dev/ttyUSB0
+python3 scripts/scan_modbus.py read --port /dev/rs485 --once
 ```
 
-Ulangi dengan `--addr 0x50` / `0x51` / `0x52` bila perlu.
+Ulangi dengan `read --addr 0x50` / `0x51` / `0x52` bila perlu.
+
+> Pakai HAT RS485? Buang `--port /dev/rs485` (default-nya `/dev/serial0`).
 
 | Gejala | Penyebab → Solusi |
 |---|---|
 | `Permission denied` / `could not open port` | belum re-login setelah `provision.sh` → logout/login, atau `sudo usermod -aG dialout $USER` lalu login ulang |
-| `/dev/serial0` tidak ada | `enable_uart=1` belum aktif / console masih nyala → cek `/boot/firmware/cmdline.txt` & `/boot/firmware/config.txt` (Bookworm; di OS lama: `/boot/`), **reboot** |
+| `/dev/serial0` tidak ada | Pakai HAT? → `enable_uart=1` belum aktif / console masih nyala → cek `/boot/firmware/cmdline.txt` & `/boot/firmware/config.txt` (Bookworm; di OS lama: `/boot/`), **reboot**. Pakai USB? → `ls /dev/ttyUSB*` dan set `SERIAL_PORT` di `.env` |
 | Semua `GAGAL: timeout` | salah A+/B− (coba tukar), GND tidak nyambung, sensor tak dialiri9–36 V, baud beda (`--baud115200`) |
 | CRC error terus | kurangi panjang kabel, tambah GND, pastikan terminasi120 Ω di2 ujung, hindari paralel berlebih |
-| Angka tidak masuk akal | peta register lama (0x3A float32) sudah diganti → **sudut =0x3D..0x3F int16 ×180/32768**. Jalankan `scan_modbus.py raw --addr0x50` untuk melihat register mentah & memastikan sumbu (`SENSOR_AXIS_INDEX`) |
+| Angka tidak masuk akal | peta register lama (0x3A float32) sudah diganti → **sudut =0x3D..0x3F int16 ×180/32768**. Jalankan `scan_modbus.py raw --addr 0x50` untuk melihat register mentah & memastikan sumbu (`SENSOR_AXIS_INDEX`) |
 
 **Tanda lulus:** ketiga alamat mengembalikan sudut yang berubah saat sensor dimiringkan.
 
@@ -208,7 +241,7 @@ setelah `sudo reboot` (auto-start dari `pm2 startup`).
 sudo bash provision.sh && sudo reboot        # setelah reboot:
 cd /opt/vat-boom-leveling
 npm ci && npm run build && npm test && npm run test:e2e
-python3 scripts/scan_modbus.py --once
+python3 scripts/scan_modbus.py read --once   # + --port /dev/rs485 bila USB
 cp .env.example .env && nano .env           # SERIAL_MODE=rs485 dulu
 node dist/main.js                            # uji Tahap E
 # setelah aktuator & sensor oke:
