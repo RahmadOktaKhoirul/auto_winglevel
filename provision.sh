@@ -50,7 +50,14 @@ echo "== 7. Verifikasi port serial =="
 ls -l /dev/serial0 || echo "   PERHATIAN: /dev/serial0 tidak ditemukan — cek HAT & enable_uart (reboot dulu setelah provision)"
 
 echo "== 8. Alat bantu sensor =="
-pip3 install --quiet minimalmodbus || echo "   pip3 gagal — jalankan manual: pip3 install minimalmodbus"
+if python3 -c "import minimalmodbus" 2>/dev/null; then
+  echo "   minimalmodbus sudah terpasang — OK"
+else
+  # Bookworm/Trixie aktifkan PEP 668 (externally-managed-environment),
+  # jadi pip butuh --break-system-packages. Aman untuk paket pure-Python.
+  pip3 install --quiet --break-system-packages minimalmodbus \
+    || echo "   pip3 gagal — jalankan manual: pip3 install --break-system-packages minimalmodbus"
+fi
 
 echo ""
 echo "Selesai. LANGKAH BERIKUTNYA (sebagai user '$TARGET_USER', BUKAN root):"
