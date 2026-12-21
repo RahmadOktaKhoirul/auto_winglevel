@@ -81,6 +81,14 @@ describe('AppController (e2e)', () => {
           on: expect.any(Boolean),
           dir: expect.any(Number),
         });
+
+        // batas logika kontrol — sumber angka panel panduan /dashboard
+        expect(b.limits).toBeDefined();
+        expect(b.limits.deadband).toBeCloseTo(1.2, 5);
+        expect(b.limits.limitMin).toBe(-8);
+        expect(b.limits.limitMax).toBe(15);
+        expect(b.limits.emerResume).toBe(-5);
+        expect(typeof b.limits.rodRateDegS).toBe('number');
       });
   });
 
@@ -119,6 +127,10 @@ describe('AppController (e2e)', () => {
       .expect((res) => {
         expect(res.text).toContain('/api/sensors');
         expect(res.text).toContain('Sensor Realtime');
+        // panel 3D + panduan
+        expect(res.text).toContain('Orientasi Unit (3D)');
+        expect(res.text).toContain('Harus bagaimana');
+        expect(res.text).toContain('rotateZ');
       });
   });
 

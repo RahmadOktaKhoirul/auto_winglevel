@@ -46,11 +46,11 @@
   body.offline .dot { background: var(--danger); box-shadow: 0 0 8px var(--danger); animation: blink 1s infinite; }
   @keyframes blink { 50% { opacity: .25; } }
 
-  main { padding: 18px 20px 40px; max-width: 1200px; margin: 0 auto; }
+  main { padding: 18px 20px 40px; max-width: 1280px; margin: 0 auto; }
 
   /* --- 3 kartu sudut --- */
   .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-  @media (max-width: 860px) { .cards { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) { .cards { grid-template-columns: 1fr; } }
   .card {
     background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
     padding: 16px 18px 14px; position: relative; overflow: hidden;
@@ -60,7 +60,7 @@
   .card .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .card .name { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
   .card .addr { font-family: var(--mono); font-size: 11px; color: var(--accent); }
-  .value { font-family: var(--mono); font-size: clamp(40px, 6vw, 62px); font-weight: 600;
+  .value { font-family: var(--mono); font-size: clamp(38px, 5vw, 56px); font-weight: 600;
     line-height: 1.1; margin: 10px 0 2px; font-variant-numeric: tabular-nums; }
   .value .unit { font-size: .38em; color: var(--muted); margin-left: 6px; font-weight: 400; }
   .card .foot { display: flex; justify-content: space-between; align-items: center;
@@ -70,12 +70,131 @@
   .card.stale .tag { visibility: visible; background: #3a2a0b; color: var(--warn); }
   body.offline .value { color: var(--muted); }
 
-  /* --- panel status --- */
+  /* --- grid umum --- */
   .grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; margin-top: 14px; }
-  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .grid.viz-grid { grid-template-columns: 1.75fr 1fr; }
+  @media (max-width: 900px) { .grid, .grid.viz-grid { grid-template-columns: 1fr; } }
   .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px 16px; }
   .panel h2 { font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
     color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+
+  /* ============ 3D ORIENTASI UNIT ============ */
+  .stage {
+    position: relative; height: 330px; border-radius: 10px; overflow: hidden;
+    background:
+      radial-gradient(120% 90% at 50% 38%, #17222e 0%, #0c1219 72%),
+      repeating-linear-gradient(0deg, transparent 0 39px, rgba(56,189,248,.05) 39px 40px),
+      repeating-linear-gradient(90deg, transparent 0 39px, rgba(56,189,248,.05) 39px 40px);
+    border: 1px solid var(--line);
+    perspective: 1100px;
+    isolation: isolate;
+  }
+  /* referensi sudut — semua berputar terhadap titik tengah stage */
+  .ref { position: absolute; left: 0; right: 0; top: 50%; height: 0; transform-origin: 50% 50%; }
+  .ref.target { border-top: 2px solid rgba(56,189,248,.85); }
+  .ref.db-a, .ref.db-b { border-top: 1px dashed rgba(34,197,94,.75); }
+  .ref.lim-min { border-top: 1px dotted rgba(245,158,11,.9); }
+  .ref.lim-max { border-top: 1px dotted rgba(239,68,68,.9); }
+  .ref .lbl { position: absolute; right: 8px; top: -16px; font-family: var(--mono);
+    font-size: 10px; letter-spacing: .06em; }
+  .ref.target .lbl { color: var(--accent); }
+  .ref.db-a .lbl, .ref.db-b .lbl { color: var(--ok); }
+  .ref.lim-min .lbl { color: var(--warn); }
+  .ref.lim-max .lbl { color: var(--danger); }
+
+  /* rakitan yang mengikuti sudut */
+  .rig-area { position: absolute; inset: 0; display: grid; place-items: center;
+    transform-style: preserve-3d; }
+  .rig { transform-style: preserve-3d; transition: transform .3s linear;
+    transform: rotateX(15deg) rotateZ(var(--roll, 0deg)); }
+
+  .box { position: relative; width: 152px; height: 54px; transform-style: preserve-3d; }
+  .box i { position: absolute; display: block; border: 1px solid #56708a; }
+  .box .front { left: 0; top: 0; width: 152px; height: 54px; transform: translateZ(34px);
+    background: linear-gradient(180deg, #3c5570 0%, #22303f 60%, #1a2531 100%); }
+  .box .back { left: 0; top: 0; width: 152px; height: 54px; transform: rotateY(180deg) translateZ(34px);
+    background: #16202b; }
+  .box .lft { left: 41px; top: 0; width: 70px; height: 54px; transform: rotateY(-90deg) translateZ(76px);
+    background: linear-gradient(180deg, #2e4257, #1a2430); }
+  .box .rgt { left: 41px; top: 0; width: 70px; height: 54px; transform: rotateY(90deg) translateZ(76px);
+    background: linear-gradient(180deg, #2e4257, #1a2430); }
+  .box .top { left: 0; top: -8px; width: 152px; height: 70px; transform: rotateX(90deg) translateZ(27px);
+    background: linear-gradient(180deg, #4d6b88, #33485e); }
+  .box .bot { left: 0; top: -8px; width: 152px; height: 70px; transform: rotateX(-90deg) translateZ(27px);
+    background: #10171f; }
+  /* penanda arah hadap unit (agar orientasi 3D terbaca) */
+  .box .nose { position: absolute; left: 50%; top: -8px; width: 0; height: 0;
+    border-left: 9px solid transparent; border-right: 9px solid transparent;
+    border-bottom: 14px solid var(--accent); transform: translate(-50%, 0) rotateX(90deg) translateZ(34px);
+    border-top: 0; filter: drop-shadow(0 0 4px rgba(56,189,248,.6)); }
+
+  /* lengan sayap — miring menurut sudut masing-masing */
+  .arm { position: absolute; left: 50%; top: 50%; width: 176px; height: 12px;
+    transform-style: preserve-3d; transition: transform .3s linear; }
+  .arm .wing { position: absolute; inset: 0; display: block;
+    background: linear-gradient(180deg, #6d8299 0%, #46596d 55%, #2c3a49 100%);
+    border: 1px solid #7d93ab; border-radius: 2px; }
+  .arm .wing::after { /* ujung sayap (nozzle) — penanda arah miring */
+    content: ""; position: absolute; top: -5px; bottom: -5px; width: 3px;
+    background: var(--accent); box-shadow: 0 0 6px rgba(56,189,248,.8);
+  }
+  .arm .lbl { position: absolute; top: -20px; font-family: var(--mono); font-size: 10px;
+    color: var(--muted); white-space: nowrap; }
+  .arm-l { margin-left: -176px; margin-top: -6px; transform-origin: 100% 50%;
+    transform: rotateX(15deg) rotateZ(var(--roll-l, 0deg)) translateZ(38px); }
+  .arm-r { margin-top: -6px; transform-origin: 0 50%;
+    transform: rotateX(15deg) rotateZ(var(--roll-r, 0deg)) translateZ(38px); }
+  .arm-l .wing::after { left: -1px; }
+  .arm-r .wing::after { right: -1px; }
+  .arm-l .lbl { right: 0; }
+  .arm-r .lbl { left: 0; }
+  .arm-l .lbl { top: 16px; }
+  .arm-r .lbl { top: 16px; }
+
+  .pivot { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px;
+    margin: -7px 0 0 -7px; border-radius: 50%; background: #d7e3f0;
+    border: 2px solid #0b0f14; box-shadow: 0 0 8px rgba(215,227,240,.5);
+    transform: translateZ(46px); }
+
+  .readout { position: absolute; z-index: 3; font-family: var(--mono); font-size: 11px;
+    background: rgba(10,15,20,.78); border: 1px solid var(--line); border-radius: 8px;
+    padding: 7px 9px; line-height: 1.7; backdrop-filter: blur(2px); }
+  .readout.tl { left: 10px; top: 10px; }
+  .readout.tr { right: 10px; top: 10px; text-align: right; }
+  .readout .k { color: var(--muted); }
+  .readout .v { color: var(--text); font-weight: 600; }
+  .readout .v.ok { color: var(--ok); } .readout .v.warn { color: var(--warn); }
+  .readout .v.bad { color: var(--danger); } .readout .v.accent { color: var(--accent); }
+
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 9px;
+    font-family: var(--mono); font-size: 10px; color: var(--muted); }
+  .legend i { display: inline-block; width: 16px; height: 0; vertical-align: middle;
+    margin-right: 5px; border-top: 2px solid; }
+  .legend .l-t i { border-color: var(--accent); }
+  .legend .l-d i { border-top-style: dashed; border-color: var(--ok); }
+  .legend .l-m i { border-top-style: dotted; border-color: var(--warn); }
+  .legend .l-x i { border-top-style: dotted; border-color: var(--danger); }
+
+  /* ============ PANEL PANDUAN ============ */
+  .guide-head { border-radius: 10px; padding: 11px 13px; font-weight: 600; font-size: 14px;
+    background: #10202b; border: 1px solid var(--line); color: var(--accent); margin-bottom: 10px; }
+  .guide-head.ok { background: #0f2a1c; border-color: #14532d; color: #86efac; }
+  .guide-head.warn { background: #2f2408; border-color: #78350f; color: #fcd34d; }
+  .guide-head.bad { background: #2d1214; border-color: #7f1d1d; color: #fca5a5; }
+  .guide-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .guide-list li { display: grid; grid-template-columns: 16px 1fr; gap: 9px;
+    font-size: 13px; line-height: 1.5; color: #c8d4e0;
+    border-left: 3px solid var(--line); padding: 6px 0 6px 9px; background: #0e141b;
+    border-radius: 0 6px 6px 0; }
+  .guide-list li .mk { font-family: var(--mono); font-weight: 700; text-align: center; }
+  .guide-list li.ok { border-left-color: var(--ok); } .guide-list li.ok .mk { color: var(--ok); }
+  .guide-list li.warn { border-left-color: var(--warn); } .guide-list li.warn .mk { color: var(--warn); }
+  .guide-list li.bad { border-left-color: var(--danger); } .guide-list li.bad .mk { color: var(--danger); }
+  .guide-list li.info { border-left-color: var(--accent); } .guide-list li.info .mk { color: var(--accent); }
+  .guide-list li b { color: #fff; font-weight: 600; }
+  .guide-list li .num { font-family: var(--mono); color: #fff; }
+
+  /* --- panel status / relay --- */
   .rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; }
   .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
     border-bottom: 1px dashed #1a232e; padding-bottom: 6px; font-size: 13px; }
@@ -134,6 +253,62 @@
 
   <div class="banner">KONEKSI TERPUTUS — mencoba lagi tiap 1 detik…</div>
 
+  <!-- ===== 3D + PANDUAN ===== -->
+  <section class="grid viz-grid">
+    <div class="panel">
+      <h2>Orientasi Unit (3D) — dilihat dari depan</h2>
+      <div class="stage" id="stage">
+        <div class="ref target" id="ref-target"><span class="lbl">target 0°</span></div>
+        <div class="ref db-a" id="ref-db-a"><span class="lbl" id="lbl-db-a">deadband</span></div>
+        <div class="ref db-b" id="ref-db-b"></div>
+        <div class="ref lim-min" id="ref-min"><span class="lbl" id="lbl-min">batas bawah</span></div>
+        <div class="ref lim-max" id="ref-max"><span class="lbl" id="lbl-max">batas atas</span></div>
+
+        <div class="rig-area">
+          <div class="rig" id="rig">
+            <div class="box">
+              <i class="back"></i><i class="lft"></i><i class="rgt"></i>
+              <i class="top"></i><i class="bot"></i><i class="front"></i>
+              <i class="nose"></i>
+            </div>
+          </div>
+          <div class="arm arm-l" id="arm-l">
+            <i class="wing"></i><span class="lbl" id="arm-l-lbl">sayap kiri</span>
+          </div>
+          <div class="arm arm-r" id="arm-r">
+            <i class="wing"></i><span class="lbl" id="arm-r-lbl">sayap kanan</span>
+          </div>
+          <div class="pivot"></div>
+        </div>
+
+        <div class="readout tl">
+          <div><span class="k">θ sasis&nbsp;&nbsp;</span><span class="v accent" id="ro-c">--</span></div>
+          <div><span class="k">θ kiri&nbsp;&nbsp;&nbsp;</span><span class="v" id="ro-l">--</span></div>
+          <div><span class="k">θ kanan&nbsp;&nbsp;</span><span class="v" id="ro-r">--</span></div>
+        </div>
+        <div class="readout tr">
+          <div><span class="k">state&nbsp;</span><span class="v" id="ro-state">—</span></div>
+          <div><span class="k">selisih L−R&nbsp;</span><span class="v" id="ro-diff">--</span></div>
+          <div><span class="k">umur data&nbsp;</span><span class="v" id="ro-age">--</span></div>
+        </div>
+      </div>
+      <div class="legend">
+        <span class="l-t"><i></i>target 0°</span>
+        <span class="l-d"><i></i>deadband <span id="lg-db">±1,2°</span></span>
+        <span class="l-m"><i></i>batas bawah <span id="lg-min">−8°</span></span>
+        <span class="l-x"><i></i>batas atas <span id="lg-max">+15°</span></span>
+        <span>θ positif → digambarkan miring ke kanan (sesuaikan arah pemasangan sensor)</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Harus bagaimana?</h2>
+      <div class="guide-head" id="guide-head">Menunggu data…</div>
+      <ul class="guide-list" id="guide-list"></ul>
+    </div>
+  </section>
+
+  <!-- ===== STATUS + RELAY ===== -->
   <section class="grid">
     <div class="panel">
       <h2>Status Kontrol</h2>
@@ -170,6 +345,7 @@
     <span>poll: <span id="poll-info">1000 ms</span></span>
     <span>update terakhir: <span id="last-update">—</span></span>
     <span>data t: <span id="data-t">—</span></span>
+    <span>rod rate: <span id="rod-rate">—</span></span>
   </footer>
 </main>
 
@@ -185,33 +361,207 @@
   };
   var DIR_TEXT = { "-1": "TURUN", "0": "NETRAL", "1": "NAIK" };
   var DIR_ARROW = { "-1": "▼", "0": "•", "1": "▲" };
+  var MARK = { ok: "✓", warn: "!", bad: "×", info: "→" };
+
+  /* batas default — akan ditimpa oleh d.limits dari API */
+  var LIM = {
+    target: 0, deadband: 1.2, limitMin: -8, limitMax: 15,
+    emerResume: -5, strokeMax: 14, rodRateDegS: 100
+  };
 
   function pad(n) { return n < 10 ? "0" + n : "" + n; }
+  function fmt(x, d) { return (x === null || x === undefined || !isFinite(x)) ? "--" : x.toFixed(d === undefined ? 2 : d); }
+  function idn(x, d) { return fmt(x, d).replace(".", ","); } // 3,14 — gaya Indonesia
+  function sensorOf(d, key) {
+    for (var i = 0; i < d.sensors.length; i++) if (d.sensors[i].key === key) return d.sensors[i];
+    return null;
+  }
 
-  function setVal(el, v) { el.textContent = v; }
+  /* ---------- referensi sudut (dihitung sekali dari limits) ---------- */
+  function layoutRefs() {
+    $("ref-db-a").style.transform = "rotate(" + LIM.deadband + "deg)";
+    $("ref-db-b").style.transform = "rotate(" + (-LIM.deadband) + "deg)";
+    $("ref-min").style.transform = "rotate(" + LIM.limitMin + "deg)";
+    $("ref-max").style.transform = "rotate(" + LIM.limitMax + "deg)";
+    $("lbl-db-a").textContent = "deadband ±" + idn(LIM.deadband, 1) + "°";
+    $("lbl-min").textContent = "batas " + idn(LIM.limitMin, 0) + "°";
+    $("lbl-max").textContent = "batas +" + idn(LIM.limitMax, 0) + "°";
+    $("lg-db").textContent = "±" + idn(LIM.deadband, 1) + "°";
+    $("lg-min").textContent = idn(LIM.limitMin, 0) + "°";
+    $("lg-max").textContent = "+" + idn(LIM.limitMax, 0) + "°";
+  }
 
-  function render(d) {
-    // kartu sensor
+  /* ---------- model 3D ---------- */
+  function render3D(d) {
+    var sc = d.sensors || [];
+    var deg = { c: null, l: null, r: null };
+    sc.forEach(function (s) { deg[s.key] = s.deg; });
+
+    var roll = deg.c === null ? 0 : deg.c;
+    var rl = deg.l === null ? 0 : deg.l;
+    var rr = deg.r === null ? 0 : deg.r;
+
+    $("rig").style.setProperty("--roll", roll + "deg");
+    $("arm-l").style.setProperty("--roll-l", rl + "deg");
+    $("arm-r").style.setProperty("--roll-r", rr + "deg");
+
+    $("ro-c").textContent = idn(deg.c) + "°";
+    $("ro-l").textContent = idn(deg.l) + "°";
+    $("ro-r").textContent = idn(deg.r) + "°";
+
     ["c", "l", "r"].forEach(function (k) {
-      var s = null;
-      for (var i = 0; i < d.sensors.length; i++) {
-        if (d.sensors[i].key === k) { s = d.sensors[i]; break; }
-      }
-      if (!s) return;
-      var card = $("card-" + k);
-      setVal($("val-" + k), s.deg === null || s.deg === undefined ? "--" : s.deg.toFixed(2));
-      $("age-" + k).textContent = s.ageMs === null ? "belum ada frame"
-        : "umur " + s.ageMs + " ms";
-      card.classList.toggle("stale", !!s.stale);
+      var s = sensorOf(d, k);
+      var el = $("ro-" + k);
+      el.className = "v " + (!s || s.deg === null ? "warn" :
+        (Math.abs(s.deg) >= LIM.limitMax || s.deg <= LIM.limitMin ? "bad" :
+          Math.abs(LIM.target - s.deg) <= LIM.deadband ? "ok" : "accent"));
     });
 
-    // header
+    if (deg.l !== null && deg.r !== null) {
+      $("ro-diff").textContent = idn(deg.l - deg.r) + "°";
+    } else {
+      $("ro-diff").textContent = "--";
+    }
+
+    var st = $("ro-state");
+    st.textContent = (d.control && d.control.state) || "—";
+    st.className = "v " + (STATE_CLASS[(d.control || {}).state] || "");
+
+    var ages = sc.filter(function (s) { return s.ageMs !== null; })
+                 .map(function (s) { return s.ageMs; });
+    $("ro-age").textContent = ages.length
+      ? Math.max.apply(null, ages) + " ms" : "—";
+
+    $("arm-l-lbl").textContent = "kiri " + idn(deg.l) + "°";
+    $("arm-r-lbl").textContent = "kanan " + idn(deg.r) + "°";
+  }
+
+  /* ---------- panel panduan ("harus bagaimana") ----------
+     Aturan diambil persis dari BoomController.autoSide():
+       err = TARGET - θ ; |err| ≤ deadband → HOLD
+       err > 0 → NAIK (dir +1)   ·   err < 0 → TURUN (dir -1)
+       θ < limitMin → EMERGENCY_LIFT sampai θ > emerResume
+       θ ≥ limitMax → blokir kenaikan                                */
+  function renderGuide(d) {
+    var c = d.control || {};
+    var items = [];
+    var head = { cls: "", text: "" };
+
+    var sc = { c: sensorOf(d, "c"), l: sensorOf(d, "l"), r: sensorOf(d, "r") };
+    var valid = function (s) { return s && s.deg !== null && s.deg !== undefined; };
+
+    if (c.estop) {
+      head = { cls: "bad", text: "E-STOP AKTIF — semua relay diputus" };
+      items.push({ lv: "bad", html: "Lepaskan tombol <b>E-Stop</b> (kontak NC) untuk mengembalikan daya koil. Software hanya memantau — pemutusan terjadi di sirkuit." });
+    } else if (!d.connected || d.stale) {
+      head = { cls: "warn", text: "DATA SENSOR TIDAK SEHAT — periksa koneksi" };
+      items.push({ lv: "warn", html: "Ada frame yang berumur &gt; <span class='num'>250 ms</span> atau belum pernah valid → controller masuk <b>SAFE_HOLD</b> (relay OFF)." });
+      items.push({ lv: "info", html: "Periksa: kabel RS485, alamat <span class='num'>0x50/0x51/0x52</span>, baud <span class='num'>38400</span>, atau jalankan <span class='num'>scripts/scan_modbus.py</span>." });
+    } else {
+      /* --- status per sayap --- */
+      ["l", "r"].forEach(function (k) {
+        var s = sc[k];
+        var nm = k === "l" ? "Sayap kiri" : "Sayap kanan";
+        if (!valid(s)) {
+          items.push({ lv: "warn", html: "<b>" + nm + "</b>: belum ada pembacaan valid." });
+          return;
+        }
+        var th = s.deg;
+        var err = LIM.target - th; // sama dengan BoomController.autoSide()
+        if (th < LIM.limitMin) {
+          items.push({ lv: "bad", html: "<b>" + nm + "</b>: EMERGENCY_LIFT — θ <span class='num'>" + idn(th) + "°</span> &lt; <span class='num'>" + idn(LIM.limitMin, 0) + "°</span>. Unit akan terus mengangkat sayap sampai θ &gt; <span class='num'>" + idn(LIM.emerResume, 0) + "°</span>. Periksa kalibrasi nol sensor." });
+        } else if (th >= LIM.limitMax) {
+          items.push({ lv: "warn", html: "<b>" + nm + "</b>: BATAS ATAS — θ <span class='num'>" + idn(th) + "°</span> ≥ <span class='num'>+" + idn(LIM.limitMax, 0) + "°</span>, kenaikan <b>diblokir</b>. Turunkan sayap dulu." });
+        } else if (Math.abs(err) <= LIM.deadband) {
+          items.push({ lv: "ok", html: "<b>" + nm + "</b>: sudah LEVEL (θ <span class='num'>" + idn(th) + "°</span>, |err| ≤ <span class='num'>" + idn(LIM.deadband, 1) + "°</span>) → <b>HOLD</b>, tidak perlu tindakan." });
+        } else {
+          var act = err > 0 ? "NAIK" : "TURUN";
+          items.push({ lv: "info", html: "<b>" + nm + "</b>: perlu <b>" + act + "</b> <span class='num'>" + idn(Math.abs(err)) + "°</span> (θ <span class='num'>" + idn(th) + "°</span> → target <span class='num'>" + idn(LIM.target, 0) + "°</span>). " + (c.mode === "MANUAL" ? "Tarik tuas <b>" + act + "</b> via <span class='num'>POST /api/manual</span>." : "Mode AUTO akan melakukan sendiri lewat pulsa relay.") });
+        }
+      });
+
+      /* --- kondisi sasis / medan --- */
+      if (valid(sc.c)) {
+        var tc = sc.c.deg;
+        var inDb = Math.abs(LIM.target - tc) <= LIM.deadband;
+        items.push({
+          lv: inDb ? "ok" : "warn",
+          html: "<b>Sasis</b>: θ <span class='num'>" + idn(tc) + "°</span> — " +
+            (inDb ? "medan relatif rata."
+                  : "medan miring " + (tc > 0 ? "ke kanan" : "ke kiri") +
+                    ", di luar deadband. Sayap bekerja menyeimbangkan ke <span class='num'>" + idn(LIM.target, 0) + "°</span>.") +
+            " (skenario <b>" + (d.scenario || "-") + "</b>)"
+        });
+      }
+
+      /* --- yang sedang dilakukan controller --- */
+      var doing = ["L", "R"].map(function (side) {
+        var r = (d.relay && d.relay[side]) || { on: false, dir: 0 };
+        return side + "=" + (r.on ? DIR_TEXT[String(r.dir)] : "OFF");
+      }).join(" · ");
+      items.push({
+        lv: "info",
+        html: "<b>Sedang dikerjakan</b>: relay " + doing +
+          " · state <b>" + (c.state || "-") + "</b> · sub " +
+          ((c.subs && c.subs.L) || "-") + " / " + ((c.subs && c.subs.R) || "-") +
+          " · profil <b>" + (c.profile || "-") + "</b> (rod " + idn(LIM.rodRateDegS, 0) + " °/dtk)"
+      });
+
+      if (c.mode === "MANUAL") {
+        items.push({ lv: "warn", html: "Mode <b>MANUAL</b> — leveling otomatis NONAKTIF. Kembali ke <b>AUTO</b> lewat <span class='num'>POST /api/mode {\"mode\":\"AUTO\"}</span> bila ingin unit dikoreksi otomatis." });
+      }
+    }
+
+    /* --- render --- */
+    var h = $("guide-head");
+    h.className = "guide-head" + (head.cls ? " " + head.cls : "");
+    h.textContent = head.text || "Normal — unit terpantau";
+
+    var ul = $("guide-list");
+    ul.innerHTML = "";
+    items.forEach(function (it) {
+      var li = document.createElement("li");
+      li.className = it.lv;
+      var mk = document.createElement("span");
+      mk.className = "mk";
+      mk.textContent = MARK[it.lv] || "·";
+      var tx = document.createElement("span");
+      tx.innerHTML = it.html;
+      li.appendChild(mk);
+      li.appendChild(tx);
+      ul.appendChild(li);
+    });
+  }
+
+  function render(d) {
+    if (d.limits) {
+      var changed = d.limits.deadband !== LIM.deadband ||
+        d.limits.limitMin !== LIM.limitMin || d.limits.limitMax !== LIM.limitMax;
+      LIM = d.limits;
+      if (changed) layoutRefs();
+      $("rod-rate").textContent = idn(LIM.rodRateDegS, 0) + " °/dtk";
+    }
+
+    /* kartu sensor */
+    ["c", "l", "r"].forEach(function (k) {
+      var s = sensorOf(d, k);
+      if (!s) return;
+      $("val-" + k).textContent = fmt(s.deg);
+      $("age-" + k).textContent = s.ageMs === null ? "belum ada frame" : "umur " + s.ageMs + " ms";
+      $("card-" + k).classList.toggle("stale", !!s.stale);
+    });
+
+    /* header */
     $("serial-mode").textContent = (d.serialMode || "?").toUpperCase();
     $("scenario").textContent = d.scenario || "—";
     $("poll-ms").textContent = (d.pollMs || "?") + " ms";
     $("conn-text").textContent = d.connected ? "TERHUBUNG" : "TERPUTUS";
 
-    // status kontrol
+    /* 3D + panduan */
+    render3D(d);
+    renderGuide(d);
+
+    /* status kontrol */
     var c = d.control || {};
     var stEl = $("st-state");
     stEl.textContent = c.state || "—";
@@ -231,24 +581,21 @@
     cn.textContent = d.connected ? (d.stale ? "STALE" : "SEHAT") : "TERPUTUS";
     cn.className = "v " + (d.connected ? (d.stale ? "warn" : "ok") : "bad");
 
-    // relay
+    /* relay */
     ["L", "R"].forEach(function (side) {
       var r = (d.relay && d.relay[side]) || { on: false, dir: 0 };
       var el = $("relay-" + side);
       el.className = "relay" + (r.on ? (r.dir >= 0 ? " on-up" : " on-down") : "");
       el.querySelector(".arrow").textContent = r.on ? DIR_ARROW[String(r.dir)] : "•";
-      el.querySelector(".state").textContent =
-        r.on ? (DIR_TEXT[String(r.dir)] || "?") : "OFF";
+      el.querySelector(".state").textContent = r.on ? (DIR_TEXT[String(r.dir)] || "?") : "OFF";
     });
 
-    // footer
+    /* footer */
     var now = new Date();
-    $("last-update").textContent =
-      pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+    $("last-update").textContent = pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
     if (d.t) {
       var dt = new Date(d.t);
-      $("data-t").textContent =
-        pad(dt.getHours()) + ":" + pad(dt.getMinutes()) + ":" + pad(dt.getSeconds());
+      $("data-t").textContent = pad(dt.getHours()) + ":" + pad(dt.getMinutes()) + ":" + pad(dt.getSeconds());
     }
   }
 
@@ -257,8 +604,10 @@
     $("conn-text").textContent = "OFFLINE";
     $("st-conn").textContent = "OFFLINE";
     $("st-conn").className = "v bad";
+    var h = $("guide-head");
+    h.className = "guide-head bad";
+    h.textContent = "SERVER TIDAK TERJANGKAU — nilai terakhir dibekukan";
   }
-
   function renderOnline() { document.body.classList.remove("offline"); }
 
   var inFlight = false;
@@ -285,6 +634,7 @@
     $("clock").textContent = pad(n.getHours()) + ":" + pad(n.getMinutes()) + ":" + pad(n.getSeconds());
   }, 1000);
 
+  layoutRefs();
   tick();                       // langsung sekali
   setInterval(tick, POLL_MS);   // lalu tiap 1 detik — tanpa reload halaman
 })();

@@ -1,7 +1,11 @@
 import { Body, Controller, Get, Post, Query } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { AppConfig } from '../../shared/configuration/configuration';
-import { BOOM, ProfileName } from '../../shared/constants/boom.constants';
+import {
+  BOOM,
+  ProfileName,
+  PROFILES,
+} from '../../shared/constants/boom.constants';
 import {
   SENSOR_ADDR,
   SENSOR_KEYS,
@@ -99,6 +103,17 @@ export class TelemetryController {
         crcErrors: snap.crcErrors,
       },
       relay: this.actuator.getStates(),
+      // batas logika kontrol — dipakai panel panduan di /dashboard
+      // (sumber angka yang sama dengan boom-control.ts, bukan salinan manual)
+      limits: {
+        target: BOOM.TARGET,
+        deadband: BOOM.DEADBAND,
+        limitMin: BOOM.LIMIT_MIN,
+        limitMax: BOOM.LIMIT_MAX,
+        emerResume: BOOM.EMER_RESUME,
+        strokeMax: BOOM.STROKE_MAX,
+        rodRateDegS: PROFILES[this.cfg.profile || 'instan'].rodRateDegS,
+      },
     };
   }
 
