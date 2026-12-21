@@ -105,29 +105,31 @@
   /* rakitan yang mengikuti sudut — model memakai render asli (model.png) */
   .rig-area { position: absolute; inset: 0; display: grid; place-items: center;
     transform-style: preserve-3d; }
-  /* Poros roll = 70% tinggi badan (sejajar gardan). Sama untuk chassis DAN engsel
-     sayap → seluruh rakitan berputar pada satu sumbu, seperti unit sungguhan. */
+  /* Satu poros roll (70% tinggi badan = garis rangka) untuk badan DAN kedua engsel
+     sayap — karena sayap menjadi anak .rig, titik engsel ikut mengorbit seaxis
+     dengan badan, lalu rotasi sendiri tinggal selisih (θsayap − θsasis). */
   .rig { position: relative; transform-style: preserve-3d;
     transition: transform .3s linear;
     transform-origin: 50% 70%;
     transform: rotateZ(var(--roll, 0deg)); }
-  .rig img { display: block; height: 250px; width: auto;
-    transform: translateZ(12px);            /* chassis di depan kedua sayap */
+  .rig > img.chassis { display: block; height: 170px; width: auto;
+    transform: translateZ(12px);            /* badan di depan kedua sayap */
     filter: drop-shadow(0 14px 20px rgba(0,0,0,.55)); }
 
   /* sayap — aset boom_left/boom_right.png dari simulasi (truss + nozzle).
+     Engsel diletakkan di UJUNG RANGKA (left:0 / left:100%), bukan di tengah badan.
      transform-origin = poros engsel hasil hitungan ulang dari konstanta ASSET sim.js
      (L rx=875 ry=56 · R rx=2 ry=56, disesuaikan setelah crop margin transparan). */
-  .arm { position: absolute; left: 50%; top: calc(50% + 50px);
-    transform-style: preserve-3d; transition: transform .3s linear; }
+  .arm { position: absolute; top: 70%; transform-style: preserve-3d;
+    transition: transform .3s linear; }
   .arm img { display: block; width: 100%; height: auto; }
-  .arm-l { width: 220px; transform-origin: 99.3190% 26.3158%;
-    transform: translate(-99.3190%, -26.3158%) rotate(var(--roll-l, 0deg)); }
+  .arm-l { left: 0; width: 234px; transform-origin: 99.3190% 26.3158%;
+    transform: translate(-99.3190%, -26.3158%) rotate(var(--rel-l, 0deg)); }
   /* ⚠ TANDA SAYAP KANAN DIBALIK — sama dengan sim.js drawBoomSprite():
-     ctx.rotate(side === 'L' ? +θ : −θ). CSS rotate(+) = searah jarum jam, dan
-     konvensi model = θ POSITIF = ujung sayap NAIK. */
-  .arm-r { width: 208px; transform-origin: 0.2404% 26.3158%;
-    transform: translate(-0.2404%, -26.3158%) rotate(calc(-1 * var(--roll-r, 0deg))); }
+     ctx.rotate(side === 'L' ? +θ : −θ). Relatif terhadap badan yang sudah
+     berputar +θsasis, maka child = −(θsayap + θsasis). */
+  .arm-r { left: 100%; width: 219px; transform-origin: 0.2404% 26.3158%;
+    transform: translate(-0.2404%, -26.3158%) rotate(var(--rel-r, 0deg)); }
 
   .readout { position: absolute; z-index: 3; font-family: var(--mono); font-size: 11px;
     background: rgba(10,15,20,.78); border: 1px solid var(--line); border-radius: 8px;
@@ -239,13 +241,13 @@
 
         <div class="rig-area">
           <div class="rig" id="rig">
-            <img src="model.png" alt="unit boom sprayer tampak belakang" draggable="false" />
-          </div>
-          <div class="arm arm-l" id="arm-l">
-            <img src="boom_left.png" alt="" draggable="false" />
-          </div>
-          <div class="arm arm-r" id="arm-r">
-            <img src="boom_right.png" alt="" draggable="false" />
+            <img class="chassis" src="model.png" alt="unit boom sprayer tampak belakang" draggable="false" />
+            <div class="arm arm-l" id="arm-l">
+              <img src="boom_left.png" alt="" draggable="false" />
+            </div>
+            <div class="arm arm-r" id="arm-r">
+              <img src="boom_right.png" alt="" draggable="false" />
+            </div>
           </div>
         </div>
 
@@ -370,8 +372,11 @@
     var rr = deg.r === null ? 0 : deg.r;
 
     $("rig").style.setProperty("--roll", roll + "deg");
-    $("arm-l").style.setProperty("--roll-l", rl + "deg");
-    $("arm-r").style.setProperty("--roll-r", rr + "deg");
+    /* rotasi RELATIF: badan sudah berputar +θsasis, jadi anaknya tinggal selisih.
+       kiri : θabsolut = +θl  → child = θl − θsasis
+       kanan: θabsolut = −θr  → child = −(θr + θsasis)   (konvensi sim.js) */
+    $("arm-l").style.setProperty("--rel-l", (rl - roll) + "deg");
+    $("arm-r").style.setProperty("--rel-r", -(rr + roll) + "deg");
 
     $("ro-c").textContent = idn(deg.c) + "°";
     $("ro-l").textContent = idn(deg.l) + "°";
