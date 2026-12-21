@@ -57,9 +57,13 @@ setelah reboot/replug, bisa-bisa aplikasi salah port:
 
 ```bash
 lsusb                                       # catat idVendor & idProduct converter
-# contoh CH340: 1a86:7523 · CP210x: 10c4:ea60 · FTDI: 0403:6001
+# contoh CH340: 1a86:7523 · CP210x: 10c4:ea60 · FTDI: 0403:6001 / 0403:6015 (UGREEN)
 sudo tee /etc/udev/rules.d/99-rs485.rules <<'EOF'
-SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", SYMLINK+="rs485"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6015", SYMLINK+="rs485"   # UGREEN FTDI FT231X (laptop ini)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001", SYMLINK+="rs485"   # FTDI FT232
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", SYMLINK+="rs485"                             # WCH CH340/CH9102
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", SYMLINK+="rs485"                             # Silicon Labs CP210x
+SUBSYSTEM=="tty", ATTRS{idVendor}=="067b", SYMLINK+="rs485"                             # Prolific PL2303
 EOF
 sudo udevadm control --reload-rules && sudo udevadm trigger
 ls -l /dev/rs485                            # HARUS ada → pakai ini di .env
