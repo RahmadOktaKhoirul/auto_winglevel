@@ -42,10 +42,10 @@ groups                    # HARUS memuat: dialout gpio
 
 ### Cara memindahkan kode ke Pi
 
-**Opsi1 — Git (disarankan, proyek punya `.gitlab-ci.yml`):**
+**Opsi1 — Git (disarankan):**
 ```bash
 sudo apt install -y git
-cd /opt && sudo git clone <url-repo-gitlab> vat-boom-leveling
+cd /opt && sudo git clone https://github.com/RahmadOktaKhoirul/auto_winglevel.git vat-boom-leveling
 sudo chown -R $USER:$USER vat-boom-leveling
 ```
 
@@ -86,7 +86,7 @@ Ulangi dengan `--addr 0x50` / `0x51` / `0x52` bila perlu.
 | Gejala | Penyebab → Solusi |
 |---|---|
 | `Permission denied` / `could not open port` | belum re-login setelah `provision.sh` → logout/login, atau `sudo usermod -aG dialout $USER` lalu login ulang |
-| `/dev/serial0` tidak ada | `enable_uart=1` belum aktif / console masih nyala → cek `/boot/cmdline.txt` & `/boot/config.txt`, **reboot** |
+| `/dev/serial0` tidak ada | `enable_uart=1` belum aktif / console masih nyala → cek `/boot/firmware/cmdline.txt` & `/boot/firmware/config.txt` (Bookworm; di OS lama: `/boot/`), **reboot** |
 | Semua `GAGAL: timeout` | salah A+/B− (coba tukar), GND tidak nyambung, sensor tak dialiri9–36 V, baud beda (`--baud115200`) |
 | CRC error terus | kurangi panjang kabel, tambah GND, pastikan terminasi120 Ω di2 ujung, hindari paralel berlebih |
 | Angka tidak masuk akal | peta register lama (0x3A float32) sudah diganti → **sudut =0x3D..0x3F int16 ×180/32768**. Jalankan `scan_modbus.py raw --addr0x50` untuk melihat register mentah & memastikan sumbu (`SENSOR_AXIS_INDEX`) |

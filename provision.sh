@@ -5,16 +5,29 @@
 # =====================================================================
 set -euo pipefail
 
+# Deteksi lokasi partisi boot:
+#   Bookworm (Debian 12) & lebih baru -> /boot/firmware
+#   Bullseye & lebih lama             -> /boot
+if [ -f /boot/firmware/cmdline.txt ]; then
+  BOOT_DIR=/boot/firmware
+elif [ -f /boot/cmdline.txt ]; then
+  BOOT_DIR=/boot
+else
+  echo "FATAL: cmdline.txt tidak ditemukan di /boot/firmware maupun /boot" >&2
+  exit 1
+fi
+echo "== 0. Partisi boot terdeteksi: $BOOT_DIR =="
+
 echo "== 1. Serial console HARUS dimatikan (agar /dev/serial0 bersih) =="
-if grep -q "console=serial0,115200" /boot/cmdline.txt 2>/dev/null; then
-  sed -i 's/console=serial0,115200[, ]*//' /boot/cmdline.txt
+if grep -q "console=serial0,115200" "$BOOT_DIR/cmdline.txt" 2>/dev/null; then
+  sed -i 's/console=serial0,115200[, ]*//' "$BOOT_DIR/cmdline.txt"
   echo "   console=serial0 dihapus dari cmdline.txt"
 else
   echo "   sudah tidak ada console serial — OK"
 fi
 
 echo "== 2. Aktifkan UART hardware =="
-grep -q "^enable_uart=1" /boot/config.txt 2>/dev/null || echo "enable_uart=1" >> /boot/config.txt
+grep -q "^enable_uart=1" "$BOOT_DIR/config.txt" 2>/dev/null || echo "enable_uart=1" >> "$BOOT_DIR/config.txt"
 
 echo "== 3. Dependensi sistem =="
 apt-get update
