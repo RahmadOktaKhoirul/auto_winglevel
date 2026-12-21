@@ -105,12 +105,13 @@
   /* rakitan yang mengikuti sudut — model memakai render asli (model.png) */
   .rig-area { position: absolute; inset: 0; display: grid; place-items: center;
     transform-style: preserve-3d; }
-  /* Satu poros roll (70% tinggi badan = garis rangka) untuk badan DAN kedua engsel
-     sayap — karena sayap menjadi anak .rig, titik engsel ikut mengorbit seaxis
-     dengan badan, lalu rotasi sendiri tinggal selisih (θsayap − θsasis). */
+  /* Satu poros roll = titik tengah badan, yang kebetulan berimpit dengan GARIS
+     BANTU BIRU (target 0°) di tengah stage. Engsel sayap diletakkan pada garis
+     yang sama (top:50%) → saat sayap level, truss tepat berimpit dengan garis
+     target; dan karena sayap anak .rig, engsel ikut mengorbit seaxis dgn badan. */
   .rig { position: relative; transform-style: preserve-3d;
     transition: transform .3s linear;
-    transform-origin: 50% 70%;
+    transform-origin: 50% 50%;
     transform: rotateZ(var(--roll, 0deg)); }
   .rig > img.chassis { display: block; height: 170px; width: auto;
     transform: translateZ(12px);            /* badan di depan kedua sayap */
@@ -120,7 +121,7 @@
      Engsel diletakkan di UJUNG RANGKA (left:0 / left:100%), bukan di tengah badan.
      transform-origin = poros engsel hasil hitungan ulang dari konstanta ASSET sim.js
      (L rx=875 ry=56 · R rx=2 ry=56, disesuaikan setelah crop margin transparan). */
-  .arm { position: absolute; top: 70%; transform-style: preserve-3d;
+  .arm { position: absolute; top: 50%; transform-style: preserve-3d;
     transition: transform .3s linear; }
   .arm img { display: block; width: 100%; height: auto; }
   .arm-l { left: 0; width: 234px; transform-origin: 99.3190% 26.3158%;
