@@ -1,0 +1,11 @@
+# PM2 — 1 service NestJS (ikuti pola deploy proyek referensi)
+# Pakai:  pm2 start ecosystem.config.yml && pm2 save && pm2 startup
+apps:
+  - name: vat-boom-leveling
+    script: dist/main.js
+    instances: 1              # WAJIB 1 — loop kontrol tidak boleh di-cluster
+    autorestart: true
+    max_memory_restart: 200M
+    kill_timeout: 5000
+    env:
+      NODE_ENV: production
