@@ -142,8 +142,11 @@
     color: var(--muted); white-space: nowrap; }
   .arm-l { margin-left: -176px; margin-top: -6px; transform-origin: 100% 50%;
     transform: rotateX(15deg) rotateZ(var(--roll-l, 0deg)) translateZ(38px); }
+  /* ⚠ TANDA SAYAP KANAN DIBALIK: CSS rotate(+) = searah jarum jam = ujung kanan TURUN,
+     sedangkan konvensi model (sim.js) = θ POSITIF = ujung kanan NAIK → harus negate.
+     Lengan kiri tidak dibalik: memanjang ke -x, rotate(+) sudah = ujung kiri naik. */
   .arm-r { margin-top: -6px; transform-origin: 0 50%;
-    transform: rotateX(15deg) rotateZ(var(--roll-r, 0deg)) translateZ(38px); }
+    transform: rotateX(15deg) rotateZ(calc(-1 * var(--roll-r, 0deg))) translateZ(38px); }
   .arm-l .wing::after { left: -1px; }
   .arm-r .wing::after { right: -1px; }
   .arm-l .lbl { right: 0; }
@@ -297,7 +300,7 @@
         <span class="l-d"><i></i>deadband <span id="lg-db">±1,2°</span></span>
         <span class="l-m"><i></i>batas bawah <span id="lg-min">−8°</span></span>
         <span class="l-x"><i></i>batas atas <span id="lg-max">+15°</span></span>
-        <span>θ positif → digambarkan miring ke kanan (sesuaikan arah pemasangan sensor)</span>
+        <span>θ sasis + = roda kiri naik · θ sayap + = <b>ujung sayap NAIK</b> (konvensi sim.js)</span>
       </div>
     </div>
 
