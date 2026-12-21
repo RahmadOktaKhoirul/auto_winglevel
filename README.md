@@ -64,6 +64,10 @@ VAT-BoomSprayer-Leveling/
 ├── package.json · nest-cli.json · tsconfig*.json · .eslintrc.js · .prettierrc
 ├── .env.example · ecosystem.config.yml (PM2) · provision.sh · .gitlab-ci.yml
 ├── scripts/scan_modbus.py            # verifikasi3 sensor (Tahap 0)
+├── scripts/make_dashboard_assets.py  # regenerasi aset /dashboard dari render simulasi
+├── public/                           # aset halaman /dashboard (express.static)
+│   ├── dashboard.html                # tampilan realtime: 3 sudut + orientasi 3D + panduan aksi
+│   └── model.png · boom_left.png · boom_right.png   # render unit & sayap (dari simulasi)
 ├── src/
 │   ├── main.ts · app.module.ts · app.controller.ts · app.service.ts
 │   ├── modules/

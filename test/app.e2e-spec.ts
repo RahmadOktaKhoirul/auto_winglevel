@@ -131,6 +131,10 @@ describe('AppController (e2e)', () => {
         expect(res.text).toContain('Orientasi Unit (3D)');
         expect(res.text).toContain('Harus bagaimana');
         expect(res.text).toContain('rotateZ');
+        // aset render: chassis + sayap dari simulasi
+        expect(res.text).toContain('model.png');
+        expect(res.text).toContain('boom_left.png');
+        expect(res.text).toContain('boom_right.png');
       });
   });
 

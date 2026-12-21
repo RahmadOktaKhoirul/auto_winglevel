@@ -102,62 +102,32 @@
   .ref.lim-min .lbl { color: var(--warn); }
   .ref.lim-max .lbl { color: var(--danger); }
 
-  /* rakitan yang mengikuti sudut */
+  /* rakitan yang mengikuti sudut — model memakai render asli (model.png) */
   .rig-area { position: absolute; inset: 0; display: grid; place-items: center;
     transform-style: preserve-3d; }
-  .rig { transform-style: preserve-3d; transition: transform .3s linear;
-    transform: rotateX(15deg) rotateZ(var(--roll, 0deg)); }
+  /* Poros roll = 70% tinggi badan (sejajar gardan). Sama untuk chassis DAN engsel
+     sayap → seluruh rakitan berputar pada satu sumbu, seperti unit sungguhan. */
+  .rig { position: relative; transform-style: preserve-3d;
+    transition: transform .3s linear;
+    transform-origin: 50% 70%;
+    transform: rotateZ(var(--roll, 0deg)); }
+  .rig img { display: block; height: 250px; width: auto;
+    transform: translateZ(12px);            /* chassis di depan kedua sayap */
+    filter: drop-shadow(0 14px 20px rgba(0,0,0,.55)); }
 
-  .box { position: relative; width: 152px; height: 54px; transform-style: preserve-3d; }
-  .box i { position: absolute; display: block; border: 1px solid #56708a; }
-  .box .front { left: 0; top: 0; width: 152px; height: 54px; transform: translateZ(34px);
-    background: linear-gradient(180deg, #3c5570 0%, #22303f 60%, #1a2531 100%); }
-  .box .back { left: 0; top: 0; width: 152px; height: 54px; transform: rotateY(180deg) translateZ(34px);
-    background: #16202b; }
-  .box .lft { left: 41px; top: 0; width: 70px; height: 54px; transform: rotateY(-90deg) translateZ(76px);
-    background: linear-gradient(180deg, #2e4257, #1a2430); }
-  .box .rgt { left: 41px; top: 0; width: 70px; height: 54px; transform: rotateY(90deg) translateZ(76px);
-    background: linear-gradient(180deg, #2e4257, #1a2430); }
-  .box .top { left: 0; top: -8px; width: 152px; height: 70px; transform: rotateX(90deg) translateZ(27px);
-    background: linear-gradient(180deg, #4d6b88, #33485e); }
-  .box .bot { left: 0; top: -8px; width: 152px; height: 70px; transform: rotateX(-90deg) translateZ(27px);
-    background: #10171f; }
-  /* penanda arah hadap unit (agar orientasi 3D terbaca) */
-  .box .nose { position: absolute; left: 50%; top: -8px; width: 0; height: 0;
-    border-left: 9px solid transparent; border-right: 9px solid transparent;
-    border-bottom: 14px solid var(--accent); transform: translate(-50%, 0) rotateX(90deg) translateZ(34px);
-    border-top: 0; filter: drop-shadow(0 0 4px rgba(56,189,248,.6)); }
-
-  /* lengan sayap — miring menurut sudut masing-masing */
-  .arm { position: absolute; left: 50%; top: 50%; width: 176px; height: 12px;
+  /* sayap — aset boom_left/boom_right.png dari simulasi (truss + nozzle).
+     transform-origin = poros engsel hasil hitungan ulang dari konstanta ASSET sim.js
+     (L rx=875 ry=56 · R rx=2 ry=56, disesuaikan setelah crop margin transparan). */
+  .arm { position: absolute; left: 50%; top: calc(50% + 50px);
     transform-style: preserve-3d; transition: transform .3s linear; }
-  .arm .wing { position: absolute; inset: 0; display: block;
-    background: linear-gradient(180deg, #6d8299 0%, #46596d 55%, #2c3a49 100%);
-    border: 1px solid #7d93ab; border-radius: 2px; }
-  .arm .wing::after { /* ujung sayap (nozzle) — penanda arah miring */
-    content: ""; position: absolute; top: -5px; bottom: -5px; width: 3px;
-    background: var(--accent); box-shadow: 0 0 6px rgba(56,189,248,.8);
-  }
-  .arm .lbl { position: absolute; top: -20px; font-family: var(--mono); font-size: 10px;
-    color: var(--muted); white-space: nowrap; }
-  .arm-l { margin-left: -176px; margin-top: -6px; transform-origin: 100% 50%;
-    transform: rotateX(15deg) rotateZ(var(--roll-l, 0deg)) translateZ(38px); }
-  /* ⚠ TANDA SAYAP KANAN DIBALIK: CSS rotate(+) = searah jarum jam = ujung kanan TURUN,
-     sedangkan konvensi model (sim.js) = θ POSITIF = ujung kanan NAIK → harus negate.
-     Lengan kiri tidak dibalik: memanjang ke -x, rotate(+) sudah = ujung kiri naik. */
-  .arm-r { margin-top: -6px; transform-origin: 0 50%;
-    transform: rotateX(15deg) rotateZ(calc(-1 * var(--roll-r, 0deg))) translateZ(38px); }
-  .arm-l .wing::after { left: -1px; }
-  .arm-r .wing::after { right: -1px; }
-  .arm-l .lbl { right: 0; }
-  .arm-r .lbl { left: 0; }
-  .arm-l .lbl { top: 16px; }
-  .arm-r .lbl { top: 16px; }
-
-  .pivot { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px;
-    margin: -7px 0 0 -7px; border-radius: 50%; background: #d7e3f0;
-    border: 2px solid #0b0f14; box-shadow: 0 0 8px rgba(215,227,240,.5);
-    transform: translateZ(46px); }
+  .arm img { display: block; width: 100%; height: auto; }
+  .arm-l { width: 220px; transform-origin: 99.3190% 26.3158%;
+    transform: translate(-99.3190%, -26.3158%) rotate(var(--roll-l, 0deg)); }
+  /* ⚠ TANDA SAYAP KANAN DIBALIK — sama dengan sim.js drawBoomSprite():
+     ctx.rotate(side === 'L' ? +θ : −θ). CSS rotate(+) = searah jarum jam, dan
+     konvensi model = θ POSITIF = ujung sayap NAIK. */
+  .arm-r { width: 208px; transform-origin: 0.2404% 26.3158%;
+    transform: translate(-0.2404%, -26.3158%) rotate(calc(-1 * var(--roll-r, 0deg))); }
 
   .readout { position: absolute; z-index: 3; font-family: var(--mono); font-size: 11px;
     background: rgba(10,15,20,.78); border: 1px solid var(--line); border-radius: 8px;
@@ -259,7 +229,7 @@
   <!-- ===== 3D + PANDUAN ===== -->
   <section class="grid viz-grid">
     <div class="panel">
-      <h2>Orientasi Unit (3D) — dilihat dari depan</h2>
+      <h2>Orientasi Unit (3D) — tampak belakang</h2>
       <div class="stage" id="stage">
         <div class="ref target" id="ref-target"><span class="lbl">target 0°</span></div>
         <div class="ref db-a" id="ref-db-a"><span class="lbl" id="lbl-db-a">deadband</span></div>
@@ -269,19 +239,14 @@
 
         <div class="rig-area">
           <div class="rig" id="rig">
-            <div class="box">
-              <i class="back"></i><i class="lft"></i><i class="rgt"></i>
-              <i class="top"></i><i class="bot"></i><i class="front"></i>
-              <i class="nose"></i>
-            </div>
+            <img src="model.png" alt="unit boom sprayer tampak belakang" draggable="false" />
           </div>
           <div class="arm arm-l" id="arm-l">
-            <i class="wing"></i><span class="lbl" id="arm-l-lbl">sayap kiri</span>
+            <img src="boom_left.png" alt="" draggable="false" />
           </div>
           <div class="arm arm-r" id="arm-r">
-            <i class="wing"></i><span class="lbl" id="arm-r-lbl">sayap kanan</span>
+            <img src="boom_right.png" alt="" draggable="false" />
           </div>
-          <div class="pivot"></div>
         </div>
 
         <div class="readout tl">
@@ -434,9 +399,6 @@
                  .map(function (s) { return s.ageMs; });
     $("ro-age").textContent = ages.length
       ? Math.max.apply(null, ages) + " ms" : "—";
-
-    $("arm-l-lbl").textContent = "kiri " + idn(deg.l) + "°";
-    $("arm-r-lbl").textContent = "kanan " + idn(deg.r) + "°";
   }
 
   /* ---------- panel panduan ("harus bagaimana") ----------
